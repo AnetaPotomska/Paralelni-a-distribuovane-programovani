@@ -1,0 +1,5 @@
+.vscode
+*.tgz
+**/*.out
+**/*.err
+**/*.log

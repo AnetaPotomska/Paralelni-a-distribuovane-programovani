@@ -1,0 +1,180 @@
+Soubor: ../data/graf_10_5.txt
+Hodnota n: 10
+Hodnota a: 5
+Sekvenční čas [ms]: 8
+Sekvenční čas [s]: 0.01
+# volání rek. fce: 142
+Min. váha řezu: 974
+# řešení: 1
+
+Soubor: ../data/graf_10_6b.txt
+Hodnota n: 10
+Hodnota a: 5
+Sekvenční čas [ms]: 1
+Sekvenční čas [s]: 0.00
+# volání rek. fce: 198
+Min. váha řezu: 1300
+# řešení: 4
+
+Soubor: ../data/graf_10_7.txt
+Hodnota n: 10
+Hodnota a: 5
+Sekvenční čas [ms]: 6
+Sekvenční čas [s]: 0.01
+# volání rek. fce: 162
+Min. váha řezu: 1593
+# řešení: 1
+
+Soubor: ../data/graf_15_14.txt
+Hodnota n: 15
+Hodnota a: 5
+Sekvenční čas [ms]: 6
+Sekvenční čas [s]: 0.01
+# volání rek. fce: 5987
+Min. váha řezu: 4963
+# řešení: 2
+
+Soubor: ../data/graf_20_7.txt
+Hodnota n: 20
+Hodnota a: 7
+Sekvenční čas [ms]: 10
+Sekvenční čas [s]: 0.01
+# volání rek. fce: 12630
+Min. váha řezu: 2110
+# řešení: 1
+
+Soubor: ../data/graf_20_7.txt
+Hodnota n: 20
+Hodnota a: 10
+Sekvenční čas [ms]: 14
+Sekvenční čas [s]: 0.01
+# volání rek. fce: 10932
+Min. váha řezu: 2378
+# řešení: 1
+
+Soubor: ../data/graf_20_12.txt
+Hodnota n: 20
+Hodnota a: 10
+Sekvenční čas [ms]: 15
+Sekvenční čas [s]: 0.01
+# volání rek. fce: 28081
+Min. váha řezu: 5060
+# řešení: 1
+
+Soubor: ../data/graf_20_17.txt
+Hodnota n: 20
+Hodnota a: 10
+Sekvenční čas [ms]: 15
+Sekvenční čas [s]: 0.01
+# volání rek. fce: 54892
+Min. váha řezu: 7995
+# řešení: 1
+
+Soubor: ../data/graf_30_10.txt
+Hodnota n: 30
+Hodnota a: 10
+Sekvenční čas [ms]: 62
+Sekvenční čas [s]: 0.06
+# volání rek. fce: 1134074
+Min. váha řezu: 4636
+# řešení: 1
+
+Soubor: ../data/graf_30_10.txt
+Hodnota n: 30
+Hodnota a: 15
+Sekvenční čas [ms]: 55
+Sekvenční čas [s]: 0.06
+# volání rek. fce: 1004239
+Min. váha řezu: 5333
+# řešení: 1
+
+Soubor: ../data/graf_30_20.txt
+Hodnota n: 30
+Hodnota a: 15
+Sekvenční čas [ms]: 263
+Sekvenční čas [s]: 0.26
+# volání rek. fce: 6557094
+Min. váha řezu: 13159
+# řešení: 1
+
+Soubor: ../data/graf_32_22.txt
+Hodnota n: 32
+Hodnota a: 10
+Sekvenční čas [ms]: 389
+Sekvenční čas [s]: 0.39
+# volání rek. fce: 9875803
+Min. váha řezu: 13707
+# řešení: 1
+
+Soubor: ../data/graf_32_25.txt
+Hodnota n: 32
+Hodnota a: 12
+Sekvenční čas [ms]: 1553
+Sekvenční čas [s]: 1.55
+# volání rek. fce: 40764371
+Min. váha řezu: 18114
+# řešení: 1
+
+Soubor: ../data/graf_35_25.txt
+Hodnota n: 35
+Hodnota a: 12
+Sekvenční čas [ms]: 4747
+Sekvenční čas [s]: 4.75
+# volání rek. fce: 125235173
+Min. váha řezu: 18711
+# řešení: 1
+
+Soubor: ../data/graf_35_25.txt
+Hodnota n: 35
+Hodnota a: 17
+Sekvenční čas [ms]: 11093
+Sekvenční čas [s]: 11.09
+# volání rek. fce: 246765863
+Min. váha řezu: 21163
+# řešení: 1
+
+Soubor: ../data/graf_40_8.txt
+Hodnota n: 40
+Hodnota a: 15
+Sekvenční čas [ms]: 1444
+Sekvenční čas [s]: 1.44
+# volání rek. fce: 20716203
+Min. váha řezu: 4256
+# řešení: 1
+
+Soubor: ../data/graf_40_8.txt
+Hodnota n: 40
+Hodnota a: 20
+Sekvenční čas [ms]: 1585
+Sekvenční čas [s]: 1.58
+# volání rek. fce: 22066215
+Min. váha řezu: 4690
+# řešení: 1
+
+Soubor: ../data/graf_40_15.txt
+Hodnota n: 40
+Hodnota a: 15
+Sekvenční čas [ms]: 16646
+Sekvenční čas [s]: 16.65
+# volání rek. fce: 301019989
+Min. váha řezu: 10098
+# řešení: 1
+
+Soubor: ../data/graf_40_15.txt
+Hodnota n: 40
+Hodnota a: 20
+Sekvenční čas [ms]: 23058
+Sekvenční čas [s]: 23.06
+# volání rek. fce: 379546525
+Min. váha řezu: 11361
+# řešení: 1
+
+Soubor: ../data/graf_40_25.txt
+Hodnota n: 40
+Hodnota a: 20
+Sekvenční čas [ms]: 50312
+Sekvenční čas [s]: 50.31
+# volání rek. fce: 920356490
+Min. váha řezu: 21697
+# řešení: 1
+

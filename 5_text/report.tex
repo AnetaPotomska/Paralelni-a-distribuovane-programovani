@@ -1,0 +1,512 @@
+\documentclass[a4paper]{article}
+\nocite{*}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage[top=2cm, bottom=2cm, left=2cm, right=2cm]{geometry}
+\usepackage{listings}
+
+\title{ NI-PDP 2024/2025 - Semestralni projekt\\
+\large Úloha MHR: minimální hranový řez souvislého grafu}
+\author{Aneta Potomská}
+\date{6. května 2025}
+
+\begin{document}
+\maketitle
+
+
+\section{Definice problému - zadání}
+
+\subsection*{Vstupní data}
+\begin{itemize}
+    \item $n$ = přirozené číslo představující počet uzlů grafu $G$, $10 \leq n < 100$
+    \item $k$ = přirozené číslo představující průměrný stupeň uzlu grafu $G$, $5 \leq k < n$
+    \item $G(V,E)$ = jednoduchý souvislý neorientovaný hranově ohodnocený graf o $n$ uzlech a průměrném stupni $k$, váhy hran jsou z intervalu $\langle 71,149 \rangle$
+    \item $a$ = přirozené číslo, $5 \leq a \leq n/2$
+\end{itemize}
+
+\subsection*{Úkol}
+Nalezněte rozklad množiny uzlů $V$ do dvou disjunktních podmnožin $X$ a $Y$ tak, aby:
+\begin{itemize}
+    \item $|X| = a$ a $|Y| = n-a$ nebo obráceně
+    \item součet ohodnocení všech hran $\{u,v\}$ takových, že $u$ je z $X$ a $v$ je z $Y$ (čili \emph{váha hranového řezu mezi} $X$ a $Y$), je \emph{minimální}
+\end{itemize}
+
+\subsection*{Výstup algoritmu}
+Výpis všech hranových řezů s minimální vahou: výpis podmnožin uzlů $X$ a $Y$, výpis počtu hran řezu mezi $X$ a $Y$ a výpis váhy tohoto řezu.
+
+\subsection*{Sekvenční algoritmus}
+\begin{itemize}
+    \item Řešení existuje vždy, vždy existuje hranový řez mezi množinami rozkladu $X$ a $Y$. Hranových řezů s minimální vahou může být více.
+    \item Sekvenční algoritmus je typu BB-DFS s hloubkou prohledávaného prostoru $a$.
+    \item \emph{Přípustný mezistav} je vytvoření disjunktních podmnožin $X$ a $Y$ takových, že $\min(|X|,|Y|) \leq a$ a $|X|+|Y| \leq n$.
+    \item \emph{Cena}, kterou minimalizujeme, je součet vah hran řezu mezi $X$ a $Y$.
+    \item \emph{Přípustný koncový stav} je rozklad množiny uzlů $V$ do dvou disjunktních podmnožin velikosti $a$ a $n-a$.
+\end{itemize}
+
+\subsection*{Doporučení pro sekvenční algoritmus}
+\begin{itemize}
+    \item Postupujeme tak, že postupně přiřazujeme uzlům grafu příznak 0 nebo 1. Příznak 0 znamená, že uzel patří do $X$ a příznak 1, že uzel patří do $Y$.
+    \item Průběžně počítáme váhu řezu pro již přiřazené uzly a pokud je tato váha větší než dosud nalezené minimum, tuto větev ukončíme.
+    \item Stejně tak ukončíme větev, pokud velikost menší podmnožiny uzlů překročí $a$.
+    \item Větev ukončíme, i pokud v daném mezistavu zjistíme pomocí dolního odhadu váhy zbývajícího řezu, že z tohoto mezistavu nelze žádným způsobem vytvořit přípustný koncový stav s menší vahou řezu, než je nejlepší dosud nalezené řešení (čili toto prořezávání lze dělat až po té, kdy vypočteme váhu prvního řezu).
+    \item \emph{Dolní odhad váhy zbývajícího řezu} lze spočítat tak, že pro každý zatím nepřiřazený uzel grafu v daném mezistavu s částečným řezem vypočteme, o kolik by se váha řezu zvýšila, pokud by uzel patřil do $X$, o kolik by se zvýšila, pokud by tento uzel patřil do $Y$ a vezmeme menší z těchto dvou hodnot a tato minima posčítáme pro všechny nepřiřazené uzly.
+\end{itemize}
+
+\section{Sekvenční algoritmus}
+
+\subsection*{Popis}\label{text:seqDescription}
+
+Řešení sekvenčního algoritmu bylo vytvořeno v souladu se zadáním výše.
+
+Program na začátku načte z argumentů graf a hodnotu a. Z těchto údajů zkontroluje instanci, kterou se pak pokusí vyřešit. Časování výpočtu probíhá v rámci funkce \texttt{solve()}.
+
+Úloha je řešena pomocí funkce \texttt{dfs}, která má za argumenty aktuální vertex, stavy, aktuální velikost množiny X, aktuální velikost množiny Y a aktuální váha. Stavy je pole, které na index odpovídající vrcholu přiřadí příslušnost k množině:
+\begin{itemize}
+    \item 0: patří do množiny X
+    \item 1: patří do množiny Y
+    \item 2: nepatří nikam
+\end{itemize}
+Na začátku je \texttt{dfs} voláno na první (nultý) vrchol, s nastavenými stavy na 2 pro každý vrchol a nulami pro další parametry.
+
+Algoritmus kontroluje validitu vytvářených množin, kde množina X nesmí být větší než dodané a a množina Y nemůže být větší než rozdíl počtu vrcholů k a.
+
+Ořezávání bylo implementováno trojí:
+\begin{itemize}
+    \item Množina X je velká jako hodnota a, proto jsou zbylé vrcholy přidány do množiny Y: bude aktualizovaná hodnota nejlepšího řešení.
+    \item Aktuální váha je větší než aktuálně nejlepší řešení: nemá smysl v tomto řešení pokračovat.
+    \item Potenciální získaná váha by byla větší než best: nemá smysl v tomto řešení pokračovat.
+\end{itemize}
+
+Aktualizace nejlepšího řešení funguje tak, že je nejlepší na začátku nastaveno jako velice vysoké číslo a počet řešení jako 0. V případě nalezení menšího výsledku je nejlepší aktualizováno na tuto hodnotu, pokud je však nové nejlepší stejně velké jako aktuální nejlepší je přičtena jedna k počtu nejlepších.
+
+Potenciální váha je spočítána jako součet minimálního zisku pro každý vrchol, pokud by byl přidán do množiny X nebo Y.
+
+Funkce \texttt{dfs} pak pokračuje, tak že se pokusí vložit aktuální vrchol do množiny X a rekurzivně se zavolá. Obdobně se pak dělá to stejné při vložení aktuálního vrcholu do množiny Y. V obou případech je přepočítaná aktuální váha. V případě větve přidávání do množiny Y byla přidána optimalizace, která nebyla v zadání zmíněna. Konkrétně se jedná o přidání podmínky - pokud má být výsledná velikost množin stejná, nebude se aktuální vrchol přidávat do množiny Y. Tato optimalizace vede na to, že se neprohledává až dvojnásobek duplicitních řešení (v naší úloze je jedno, jak bychom množiny pojmenovali).
+
+\subsection*{Vstupy a výstupy}
+
+Algoritmus přijímá dva parametry - název souboru s testovaným grafem a hodnotu a.
+
+Výsledky jsou pak vráceny ve formátu:
+\begin{quote}
+    Soubor: \\
+    Hodnota n: \\
+    Hodnota a: \\
+    Sekvenční čas [ms]:\\
+    Sekvenční čas [s]: \\
+    Min. váha řezu: \\
+    \# řešení:
+\end{quote}
+
+Nastavením flagů (resp. \texttt{\#define}) se případně vypisují další debugovací výpisy.
+
+Tento popis je identický i pro následující paralelní implementace, proto bude tato sekce dále přeskočena.
+
+\subsection*{Kompilace a spouštění}
+
+V souboru \texttt{README.md} je spouštění popsáno, pro úplnost budou tyto informace zmíněny i zde.
+
+\subsubsection*{Kompilace}
+
+Na clusteru:
+\begin{lstlisting}[language=bash]
+    CC -O3 -o seq.out seq.cpp -fopenmp
+\end{lstlisting}
+
+Na lokálním prostředí:
+\begin{lstlisting}[language=bash]
+    g++ -O3 -o seq.out seq.cpp -fopenmp
+\end{lstlisting}
+
+\subsubsection*{Spouštění}
+
+Je potřeba si upravit řádek v \texttt{seq\_slurm.sh} souboru na konkrétní parametry úlohy, která má být spuštěna. Všechny možné parametry jsou vidět v \texttt{runAllLocal.sh} skriptu.
+Pro spuštění úlohy na clusteru:
+
+\begin{lstlisting}[language=bash]
+    sbatch -p arm_fast seq_slurm.sh
+\end{lstlisting}
+
+Na lokálu si lze spustit jedinou úlohu jako:
+\begin{lstlisting}[language=bash]
+    ./seq.out <file_name> <a>
+\end{lstlisting}
+
+A nebo použít skript, který spouští všechny datasety:
+\begin{lstlisting}[language=bash]
+    ./runAllLocal.sh
+\end{lstlisting}
+
+\subsection*{Naměřená data}
+
+V zadání bylo několik možných testovacích dat, avšak vzhledem k podmínce o tom, že se zpráva má zaměřit na takové datasety, kde byla rychlost nalezení řešení vyšší než jedna minuta a nižší než 10 minut, bylo měření provedeno na 6 posledních úlohách\footnote{Byla však přeskočena poslední úloha, tím, že běžela více než 10 minut.}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|lcrrr|}
+        \hline
+        \textbf{Testovaný graf} & \textbf{Hodnota a} & \textbf{Čas [s]} & \textbf{Min. váha řezu} & \textbf{\# řešení} \\
+        \hline
+        \hline
+        graf\_35\_25.txt        & 12                 & 85.21            & 18\,711                 & 1                  \\
+        graf\_35\_25.txt        & 17                 & 203.56           & 21\,163                 & 1                  \\
+        graf\_40\_8.txt         & 15                 & 37.58            & 4\,256                  & 1                  \\
+        graf\_40\_8.txt         & 20                 & 41.61            & 4\,690                  & 1                  \\
+        graf\_40\_15.txt        & 15                 & 354.41           & 10\,098                 & 1                  \\
+        graf\_40\_15.txt        & 20                 & 541.44           & 11\,361                 & 1                  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Paralelní algoritmus - OpenMP - Task paralelism}
+
+\subsection*{Popis}
+
+Oproti sekvenčnímu řešení je před prvotním voláním funkce \texttt{dfs} přidáno:
+\begin{lstlisting}[language=c++]
+#pragma omp parallel
+#pragma omp single
+\end{lstlisting}
+To znamená, že je tato funkce daná do paralelního bloku, kde pracuje více vláken, poprvé je však funkce zavolaná prvním master vláknem.
+
+Další rozdíl je v tom, že před každé rekurzivní volání bylo přidáno:
+\begin{lstlisting}[language=c++]
+#pragma omp task
+\end{lstlisting}
+Tohle označuje další výpočet jako možný dostupný task, pro dostupné vlákna.
+
+Poslední významný rozdíl je v místě aktualizování nového nejlepšího skóre. Aby nedocházelo k race condition a přepisování si mezivýsledků, bylo nutné celkovou kontrolu upravit.
+
+\begin{lstlisting}[language=c++]
+    // Better solution found
+    if (currentCutWeight < best) {
+#pragma omp critical
+        if (currentCutWeight < best) {
+            best = currentCutWeight;
+            bestCnt = 1;
+        }
+    }
+\end{lstlisting}
+
+\subsection*{Kompilace a spouštění}
+
+V souboru \texttt{README.md} je spouštění popsáno, pro úplnost budou tyto informace zmíněny i zde.
+
+\subsubsection*{Kompilace}
+
+Na clusteru:
+\begin{lstlisting}[language=bash]
+    CC -O3 -o task.out task.cpp -fopenmp
+\end{lstlisting}
+
+Na lokálním prostředí:
+\begin{lstlisting}[language=bash]
+    g++ -O3 -o task.out task.cpp -fopenmp
+\end{lstlisting}
+
+\subsubsection*{Spouštění}
+
+Je potřeba si upravit řádek v \texttt{seq\_slurm.sh} souboru na konkrétní parametry úlohy, která má být spuštěna. Všechny možné parametry jsou vidět v \texttt{runAllLocal.sh} skriptu.
+Pro spuštění úlohy na clusteru:
+
+\begin{lstlisting}[language=bash]
+    sbatch -p arm_fast -c 48 seq_slurm.sh
+\end{lstlisting}
+
+Na lokálu si lze spustit jedinou úlohu jako:
+\begin{lstlisting}[language=bash]
+    ./task.out <file_name> <a>
+\end{lstlisting}
+
+A nebo použít skript, který spouští všechny datasety:
+\begin{lstlisting}[language=bash]
+    ./runAllLocal.sh
+\end{lstlisting}
+
+\subsection*{Naměřená data}
+
+Pro stejné datasety byl spuštěn i tento paralelní algoritmus. Měření probíhalo pro počty vláken: 2, 4, 8, 16, 32, 48.
+Výsledky (Min. váha řezu, \# řešení) vycházely stejně, takže zde bude jenom tabulka porovnávající jejich časy.
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|lcrrrrrr|}
+        \hline
+        \textbf{Testovaný graf} & \textbf{Hodnota a} & \textbf{Čas 2} & \textbf{Čas 4} & \textbf{Čas 8} & \textbf{Čas 16} & \textbf{Čas 32} & \textbf{Čas 48} \\
+        \hline
+        \hline
+        graf\_35\_25.txt        & 12                 & 103.78         & 102.95         & 74.70          & 13.40           & 8.54            & 9.13            \\
+        graf\_35\_25.txt        & 17                 & 349.18         & 193.22         & 150.49         & 29.79           & 16.69           & 13.90           \\
+        graf\_40\_8.txt         & 15                 & 48.74          & 21.25          & 14.63          & 3.87            & 2.12            & 1.49            \\
+        graf\_40\_8.txt         & 20                 & 38.75          & 16.68          & 12.08          & 3.61            & 2.12            & 2.08            \\
+        graf\_40\_15.txt        & 15                 & 999.42         & 1004.06        & 241.92         & 43.97           & 23.71           & 15.68           \\
+        graf\_40\_15.txt        & 20                 & 734.25         & 732.38         & 241.40         & 240.89          & 32.20           & 25.32           \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Paralelní algoritmus - OpenMP - Data paralelism}
+
+\subsection*{Popis}
+
+Velká změna oproti sekvenčímu řešení je prvotní generování stavů, které jsou pak postupně v rámci \texttt{dfs} řešeny. Postupné přidávání úloh je zajištěno pomocí:
+\begin{lstlisting}[language=c++]
+#pragma omp parallel for
+\end{lstlisting}
+
+Generování počtu stavů je podmíněno počtu vláken přenásobená konstantou. Tato konstantna byla exprimentálně zvolena jako 32. Její výběr probíhal na clusteru při zkoušení hodnot 4, 8, 16, 32, 64 na 3 datasety zmíněné v tomto textu.
+
+Toto generování stavů funguje tak, že se pro prvních x stavů (kde x je náš výpočet pod odmocninou) nastaví kombinace, zda stav patří do množiny X (vrcholu je nastavena 0) nebo do Y (nastavením 1). Pro každý takovou vygenerovanou úlohu je pak ještě závěrečně vypočítána její váha.
+
+Podobně jako v task paralelismu je update nejlepšího proveden v kritické sekci.
+
+\subsection*{Kompilace a spouštění}
+
+V souboru \texttt{README.md} je spouštění popsáno, pro úplnost budou tyto informace zmíněny i zde.
+
+\subsubsection*{Kompilace}
+
+Na clusteru:
+\begin{lstlisting}[language=bash]
+    CC -O3 -o data.out data.cpp -fopenmp
+\end{lstlisting}
+
+Na lokálním prostředí:
+\begin{lstlisting}[language=bash]
+    g++ -O3 -o data.out data.cpp -fopenmp
+\end{lstlisting}
+
+\subsubsection*{Spouštění}
+
+Je potřeba si upravit řádek v \texttt{seq\_slurm.sh} souboru na konkrétní parametry úlohy, která má být spuštěna. Všechny možné parametry jsou vidět v \texttt{runAllLocal.sh} skriptu.
+Pro spuštění úlohy na clusteru:
+
+\begin{lstlisting}[language=bash]
+    sbatch -p arm_fast -c 48 seq_slurm.sh
+\end{lstlisting}
+
+Na lokálu si lze spustit jedinou úlohu jako:
+\begin{lstlisting}[language=bash]
+    ./data.out <file_name> <a>
+\end{lstlisting}
+
+A nebo použít skript, který spouští všechny datasety:
+\begin{lstlisting}[language=bash]
+    ./runAllLocal.sh
+\end{lstlisting}
+
+\subsection*{Naměřená data}
+
+Pro tuto verzi algoritmu nebylo provedeno měření, což je v souladu se zadáním o závěrečném měření.
+
+\section{Paralelní algoritmus - MPI}
+
+\subsection*{Popis}
+
+Na začátku programu byla přidána funkce \texttt{MPI\_Init} a na konci \texttt{MPI\_Finalize}, aby bylo zajištěno správné chování MPI programu.
+
+Paralelní algoritmus je typu Master-Slave. Metoda \texttt{solve} je rozdělena na dvě části - master nebo slave. Program je spouštěn pro 4 procesy, z nichž jeden je master a další tři jsou slavové.
+
+Komunikace probíhá prostřednictvím funkcí:
+\begin{itemize}
+    \item \texttt{MPI\_Send}: Poslání zprávy konkrétnímu procesu.
+    \item \texttt{MPI\_Iprobe}: Otestování zda nečeká ve frontě zpráva, která by mohla být převzata s \texttt{MPI\_Recv}
+    \item \texttt{MPI\_Recv}: Přijme zprávu.
+\end{itemize}
+
+\subsubsection*{Master}
+
+Master na začátku generuje počáteční konfigurace = stavy a to obdobně jako tomu bylo při datovém paralelismu. Tyto stavy postupně posílá dostupným slavům (tzn. těm, kteří oznámili, že ukončili práci - \texttt{SLAVE\_FINISHED}).
+
+Pokaždé když nějaký slave ukončí svou činnost master aktualizuje nejlepší výsledek. Oproti OpenMP implementacím zde nyní není nutnost obalovat aktualizaci do kritické sekce, neboť master běží pouze jeden.
+
+Posílaná práce je ve formátu aktuální nejlepší skóre, počet nejlepších a stav, což je samotná jednotka práce. Stav je ve formátu jak bylo popsáno v sekvenčním popisu funkce \texttt{dfs} \ref{text:seqDescription}.Takováto zpráva je zkonstruovaná s využitím bufferu konstantní velikost (v tomto případě byl buffer nastaven na štědrých 1000) a \texttt{MPI\_Pack}, který zabalí datový typ do souvislé paměti.
+
+Při odesílání práce master posílá zprávu s flagem \texttt{MASTER\_SEND\_WORK}. Po odeslání veškeré práce a přijmutí dílčích výsledků od slavů, master pošle dummy zprávu o ukončení činnost, tedy s flagem \texttt{MASTER\_OUT\_OF\_WORK}. To donutí každé slava skončit, aby mohl závěrečně skončit i master.
+
+\subsubsection*{Slave}
+
+Před začátkem jakékoliv činnost slave posílá dummy zprávu s flagem \texttt{SLAVE\_FINISHED}, aby byl pro masteera označen jako dostupný.
+
+Každý slave běží v nekonečné smyčce, ze které se může vymanit až po obdržení informace o ukončení činnosti. V této smyčce přijímá zprávu o práci (nebo o ukončení).
+
+Po obdržení práce si slave rozbalí zprávu, aktualizuje si nejlepší a spustí task paralelism. Jeho implementace nebyla nijak upravena speciálně pro MPI.
+
+\subsection*{Kompilace a spouštění}
+
+V souboru \texttt{README.md} je spouštění popsáno, pro úplnost budou tyto informace zmíněny i zde.
+
+\subsubsection*{Prvotní nastavení}
+
+Pro lokální prostředí je nejdříve potřeba si nainstalovat mpich (jako použité verzi implementace MPI):
+\begin{lstlisting}[language=bash]
+    sudo apt install mpich
+\end{lstlisting}
+
+\subsubsection*{Kompilace}
+
+Na clusteru podle zadání:
+\begin{quote}
+    Pokud překládáte distribuovanou MPI aplikaci, musíte zajistit nahrání MPI modulu, na clusteru je to distribuce mvapich, která je součástí Cray prostředí. Postup je následující:
+
+    \begin{lstlisting}[language=bash]
+        module load cray-mvapich2_pmix_nogpu
+    \end{lstlisting}
+\end{quote}
+
+
+Poté je možné zkompilovat, tak je zvykem:
+\begin{lstlisting}[language=bash]
+    CC -O3 -o mpi.out mpi.cpp -fopenmp
+\end{lstlisting}
+
+Na lokálním prostředí:
+\begin{lstlisting}[language=bash]
+    g++ -O3 -o mpi.out mpi.cpp -fopenmp
+\end{lstlisting}
+
+\subsubsection*{Spouštění}
+
+Je potřeba si upravit řádek v \texttt{parallel\_slurm.sh} souboru na konkrétní parametry úlohy, která má být spuštěna. Všechny možné parametry jsou vidět v \texttt{runAllLocal.sh} skriptu.
+Pro spuštění úlohy na clusteru:
+
+\begin{lstlisting}[language=bash]
+    sbatch -p arm_fast -N 4 -c 48 parallel_slurm.sh
+\end{lstlisting}
+
+Na lokálu si lze spustit jedinou úlohu jako:
+\begin{lstlisting}[language=bash]
+    mpirun -n 4 ./mpi.out <file_name> <a>
+\end{lstlisting}
+
+A nebo použít skript, který spouští všechny datasety:
+\begin{lstlisting}[language=bash]
+    ./runAllLocal.sh
+\end{lstlisting}
+
+\subsection*{Naměřená data}
+
+Pro stejné datasety byl spuštěn i tento paralelní algoritmus.
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|lcrrr|}
+        \hline
+        \textbf{Testovaný graf} & \textbf{Hodnota a} & \textbf{Čas [s]} & \textbf{Min. váha řezu} & \textbf{\# řešení} \\
+        \hline
+        \hline
+        graf\_35\_25.txt        & 12                 & 11.02            & 18\,711                 & 1                  \\
+        graf\_35\_25.txt        & 17                 & 22.02            & 21\,163                 & 1                  \\
+        graf\_40\_8.txt         & 15                 & 1.99             & 4\,256                  & 1                  \\
+        graf\_40\_8.txt         & 20                 & 5.76             & 4\,690                  & 1                  \\
+        graf\_40\_15.txt        & 15                 & 34.33            & 10\,098                 & 1                  \\
+        graf\_40\_15.txt        & 20                 & 79.82            & 11\,361                 & 1                  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\newpage
+
+\section{Zhodnocení výsledků}
+
+Naměřené hodnoty byly znázorněny v následujících grafech:
+
+\begin{figure}[h!]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{graphs/graf_35_25_a_12.png}
+    \end{subfigure}\hfill%
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{graphs/graf_35_25_a_17.png}
+    \end{subfigure}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{graphs/graf_40_8_a_15.png}
+    \end{subfigure}\hfill%
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{graphs/graf_40_8_a_20.png}
+    \end{subfigure}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{graphs/graf_40_15_a_15.png}
+    \end{subfigure}\hfill%
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{graphs/graf_40_15_a_20.png}
+    \end{subfigure}
+\end{figure}
+
+Z těchto grafů je patrná postupná optimalizace ve smyslu vylepšení na task paralelismus s rostoucím počtem vláken a MPI řešení. Výjimkou je však pro některé případy OpenMP pro 2 a 4 vlákna, kde čas nalezení řešení kolikrát převyšuje sekvenční čas. Domnívám se, že za tento fakt může samotná režie tasků, která se prostě pro tak malý počet workerů (zde vláken) prostě neoplatí.
+
+Dalším poznatkem je to, že task parelismus pro 32 a 48 vláken má kolikrát nižší časy než MPI implementace. Myslím si, že je důvod podobný jako dříve - režie MPI komunikace je prostě náročnější.
+
+Porovnání výkonu sekvenční, paralelní a MPI verze algoritmu je ještě znázorněna v následující tabulce:
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|l|c|r|r|r|r|r|r|r|}
+        \hline
+        Graf             & a  & Sekv. [s] & MPI [s] & OpenMP [s] & Vlákna & MPI zrych. & OpenMP zrych. \\
+        \hline
+        \hline
+        graf\_35\_25.txt & 12 & 85.21     & 11.02   & 8.54       & 32     & 7.73x      & 9.97x         \\
+        \hline
+        graf\_35\_25.txt & 17 & 203.56    & 22.02   & 13.90      & 48     & 9.24x      & 14.64x        \\
+        \hline
+        graf\_40\_8.txt  & 15 & 37.58     & 1.99    & 1.49       & 48     & 18.88x     & 25.22x        \\
+        \hline
+        graf\_40\_8.txt  & 20 & 41.61     & 5.76    & 2.08       & 48     & 7.22x      & 20.00x        \\
+        \hline
+        graf\_40\_15.txt & 15 & 354.41    & 34.33   & 15.68      & 48     & 10.32x     & 22.60x        \\
+        \hline
+        graf\_40\_15.txt & 20 & 541.44    & 79.82   & 25.32      & 48     & 6.78x      & 21.38x        \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section*{Diskuze}
+
+\subsection*{Vyhodnocení škálovatelnosti}
+
+Empirická analýza škálovatelnosti pro paralelní implementaci ukazuje následující charakteristiky:
+
+\begin{itemize}
+    \item Nejvyšší dosažené zrychlení: $25{,}22\times$ (pro graf\_40\_8.txt, $a=15$) pro OpenMP, pro stejný graf bylo také největší zrychlení pro MPI $18{,}88\times$
+    \item Průměrné zrychlení napříč všemi OpenMP testy: $18{,}97\times$, nad všemi MPI: $10{,}03\times$
+    \item Efektivita paralelizace OpenMP implementace klesá s rostoucím počtem vláken
+    \item Nejlepší výsledky byly dosaženy s 48 vlákny
+\end{itemize}
+
+Dal by se předpokládat obdobný trend i pro větší instance.
+
+\subsection*{Shoda s očekáváním}
+
+Očekávala jsem, že MPI implementace bude dosahovat nejlepších výsledků i oproti task paralelní verzi. Toto očekávání bylo naplněno částečně a to kdybych MPI výsledky porovnávala v OpenMP jenom do 16 vláken.
+
+Dále jsem očekávala, že se projeví složitá režie pro task paralelismus u 2 vláken, což se naplnilo, dokonce tento fakt byl občas pozorovatelný o pro 4 vlákna.
+
+\subsection*{Možnosti optimalizace}
+
+Jedno z úzkých míst, které v aplikaci pozoruju je vytváření tasků pro task paralelism. Řešením by bylo vylepšení granularity práce, kde by se taková granularita měla odvíjet od počtu dostupných vláken.
+
+V rámci MPI by mohlo dojít k výraznému zrychlení, kdyby bylo implementováno přerušení na slave procesech. Pokaždé, kdyby měl master nové lepší řešení, slave by jej obdržel a mohl použít v rámci řezání větví a to rovnou v rámci svého výpočtu.
+
+\section{Závěr}
+
+Závěrečně bych chtěla zhodnotit semestrální práci jako takovou. Nejsložitější pro mě bylo poprvé rozlousknout sekvenční řešení. Následující optimalizace byli už intuitivní a návodně probrány na cvičení. Dále mi ze začátku činilo potíže rozchodit svá řešení lokální i na clusteru, ale s courses návody jsem na všechno přišla.
+
+Kdybych si mohla znovu vybrat, tak bych semestrální práci rozhodně nezkoušela psát v C++, protože jsem ve výsledku spadla spíše k imperativnímu přístupu C. Naopak mě psaní v C++ ze začátku vedlo používat složité konstrukty, což zde bylo spíše na škodu, stačilo statické pole.
+
+Jsem velice ráda za rozšíření obzorů získaných z bakalářského předmětu BI-OSY.
+
+\end{document}
